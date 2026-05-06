@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Ponte entre o Pensar e o Testar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep-blue: #0d2340;
+    --mid-blue: #1a3a5c;
+    --accent-blue: #2e6da4;
+    --light-blue: #d6e8f7;
+    --pale-blue: #eef5fb;
+    --gold: #c9a84c;
+    --light-gold: #f5e9cc;
+    --soft-gray: #f4f4f2;
+    --text-dark: #1a1a2e;
+    --text-mid: #3d4a5c;
+    --text-muted: #7a8899;
+    --coral: #c14b3b;
+    --soft-coral: #f9ece9;
+    --green: #2a6b4a;
+    --soft-green: #e8f4ee;
+    --white: #ffffff;
+    --border: rgba(13,35,64,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--text-dark);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    background: rgba(13,35,64,0.97);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 60px;
+    border-bottom: 1px solid rgba(201,168,76,0.25);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    padding: 6px 13px;
+    border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .nav-links a:hover {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+  }
+  .nav-links a.active {
+    background: rgba(201,168,76,0.18);
+    color: var(--gold);
+  }
+
+  /* ── HERO ── */
+  #inicio {
+    min-height: 100vh;
+    background: var(--deep-blue);
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 80px 2.5rem 4rem;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 80% 40%, rgba(46,109,164,0.2) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 70%, rgba(201,168,76,0.08) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-content {
+    position: relative;
+    max-width: 740px;
+    margin: 0 auto;
+    width: 100%;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+  }
+  .hero-title em {
+    color: var(--gold);
+    font-style: italic;
+  }
+  .hero-lead {
+    font-size: 17px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.75;
+    margin-bottom: 2.5rem;
+    max-width: 580px;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold);
+    color: var(--deep-blue);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .hero-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+  .hero-cta svg { width: 16px; height: 16px; }
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255,255,255,0.3);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .hero-scroll::after {
+    content: '';
+    width: 1px;
+    height: 32px;
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* ── SECTIONS ── */
+  section:not(#inicio) {
+    padding: 5rem 2.5rem;
+    scroll-margin-top: 60px;
+  }
+  .section-inner {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+  .section-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-eyebrow::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent-blue);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--deep-blue);
+    margin-bottom: 1.25rem;
+  }
+  .section-lead {
+    font-size: 16.5px;
+    color: var(--text-mid);
+    line-height: 1.75;
+    margin-bottom: 2rem;
+  }
+  p { color: var(--text-mid); line-height: 1.75; margin-bottom: 1rem; }
+  p:last-child { margin-bottom: 0; }
+
+  .alt-bg { background: var(--soft-gray); }
+  .blue-bg { background: var(--pale-blue); }
+  .dark-bg { background: var(--deep-blue); }
+  .dark-bg .section-eyebrow { color: var(--gold); }
+  .dark-bg .section-eyebrow::before { background: var(--gold); }
+  .dark-bg .section-title { color: var(--white); }
+  .dark-bg p { color: rgba(255,255,255,0.65); }
+
+  hr.divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline { margin: 2rem 0; }
+  .tl-item {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .tl-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 56px;
+    flex-shrink: 0;
+  }
+  .tl-year {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent-blue);
+    text-align: center;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .tl-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    border: 2px solid var(--white);
+    outline: 1.5px solid var(--accent-blue);
+    flex-shrink: 0;
+  }
+  .tl-line {
+    flex: 1;
+    width: 1px;
+    background: var(--border);
+    margin-top: 4px;
+  }
+  .tl-body { padding-top: 0; }
+  .tl-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--deep-blue);
+    margin-bottom: 0.3rem;
+  }
+  .tl-body p { font-size: 14.5px; margin: 0; }
+
+  /* ── CARDS ── */
+  .card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .flip-card {
+    perspective: 800px;
+    height: 200px;
+    cursor: pointer;
+  }
+  .flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+    transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .flip-front {
+    background: var(--deep-blue);
+    border: 1px solid rgba(201,168,76,0.2);
+  }
+  .flip-front.green-card {
+    background: var(--green);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .flip-back {
+    background: var(--white);
+    border: 1px solid var(--border);
+    transform: rotateY(180deg);
+  }
+  .flip-icon { font-size: 24px; margin-bottom: 0.5rem; }
+  .flip-tag {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.25rem;
+  }
+  .flip-front.green-card .flip-tag { color: rgba(255,255,255,0.6); }
+  .flip-front-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--white);
+    font-weight: 600;
+  }
+  .flip-hint {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.05em;
+  }
+  .flip-back h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--deep-blue);
+    margin-bottom: 0.5rem;
+  }
+  .flip-back p { font-size: 13.5px; line-height: 1.6; margin: 0; }
+
+  /* ── INFOGRAPHIC ── */
+  .infographic {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 2rem 0;
+  }
+  .infog-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .infog-col {
+    padding: 1rem 1.25rem;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .infog-col.left { background: var(--pale-blue); color: var(--mid-blue); border-right: 1px solid var(--border); }
+  .infog-col.right { background: var(--soft-green); color: var(--green); }
+  .infog-row { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+  .infog-cell { padding: 0.9rem 1.25rem; font-size: 14px; line-height: 1.55; }
+  .infog-cell.left { color: var(--mid-blue); background: rgba(214,232,247,0.25); border-right: 1px solid var(--border); }
+  .infog-cell.right { color: var(--green); background: rgba(232,244,238,0.25); }
+  .infog-row:nth-child(odd) .infog-cell.left { background: rgba(214,232,247,0.45); }
+  .infog-row:nth-child(odd) .infog-cell.right { background: rgba(232,244,238,0.45); }
+
+  /* ── QUOTE / REFLECTION ── */
+  .reflexao {
+    border-left: 3px solid var(--accent-blue);
+    background: var(--pale-blue);
+    border-radius: 0 10px 10px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+  }
+  .reflexao-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    margin-bottom: 0.6rem;
+  }
+  .reflexao p { color: var(--mid-blue); margin: 0 0 1rem; font-style: italic; }
+  .reflexao textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(46,109,164,0.25);
+    background: var(--white);
+    color: var(--text-dark);
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .reflexao textarea:focus { border-color: var(--accent-blue); }
+
+  .coral-block {
+    border-left: 3px solid var(--coral);
+    background: var(--soft-coral);
+    border-radius: 0 10px 10px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+  }
+  .coral-block .reflexao-label { color: var(--coral); }
+  .coral-block p { color: #7a2a1f; font-style: italic; }
+
+  /* ── QUIZ ── */
+  .quiz-wrap { margin-top: 2.5rem; }
+  .quiz-q { margin-bottom: 2.5rem; }
+  .quiz-num {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--deep-blue);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    line-height: 26px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .quiz-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.5;
+  }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.5;
+  }
+  .opt-btn:hover:not(:disabled) { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); color: #fff; }
+  .opt-btn.correct { background: rgba(42,107,74,0.4); border-color: #5aae80; color: #b4f0cc; }
+  .opt-btn.wrong { background: rgba(193,75,59,0.35); border-color: #e07060; color: #f9c4bc; }
+  .quiz-feedback {
+    font-size: 13px;
+    margin-top: 0.6rem;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: none;
+    line-height: 1.5;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(42,107,74,0.25); color: #a0ddb8; }
+  .quiz-feedback.bad { background: rgba(193,75,59,0.2); color: #f5b5aa; }
+  .score-box {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 14px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 2rem;
+    display: none;
+  }
+  .score-box.show { display: block; animation: fadeUp 0.4s ease both; }
+  .score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    color: var(--gold);
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .score-msg { color: rgba(255,255,255,0.7); font-size: 15px; }
+  .score-restart {
+    margin-top: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--gold);
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.4);
+    padding: 8px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .score-restart:hover { background: rgba(201,168,76,0.1); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--deep-blue);
+    border-top: 1px solid rgba(201,168,76,0.2);
+    padding: 2rem 2.5rem;
+    text-align: center;
+    color: rgba(255,255,255,0.3);
+    font-size: 13px;
+  }
+  footer span { color: var(--gold); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .card-row { grid-template-columns: 1fr; }
+    .flip-card { height: 180px; }
+    section:not(#inicio) { padding: 3.5rem 1.25rem; }
+    nav { padding: 0 1.25rem; }
+    #inicio { padding: 80px 1.25rem 4rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#inicio" class="nav-logo">Φ ↔ Σ</a>
+  <ul class="nav-links">
+    <li><a href="#inicio" class="active">Início</a></li>
+    <li><a href="#origem">A Origem</a></li>
+    <li><a href="#filosofia">Filosofia</a></li>
+    <li><a href="#ciencia">Ciência</a></li>
+    <li><a href="#etica">O Encontro</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Filosofia &amp; Ciência</div>
+    <h1 class="hero-title">A Ponte entre<br>o <em>Pensar</em> e o <em>Testar</em></h1>
+    <p class="hero-lead">Como o questionamento filosófico e a verificação científica se relacionam — e por que entender essa relação transforma a forma como você pensa.</p>
+    <a href="#origem" class="hero-cta">
+      Começar a jornada
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+    </a>
+  </div>
+  <div class="hero-scroll">Rolar</div>
+</section>
+
+<!-- A ORIGEM -->
+<section id="origem" class="alt-bg">
+  <div class="section-inner">
+    <div class="section-eyebrow">A Origem</div>
+    <h2 class="section-title">A Grécia Antiga e a <em>Physis</em></h2>
+    <p class="section-lead">Quando tudo era uma coisa só — e perguntar sobre o mundo era, ao mesmo tempo, filosofia e ciência.</p>
+    <p>Para os gregos antigos, não existia fronteira entre filosofar e investigar a natureza. A palavra <strong>physis</strong> (φύσις) — origem de "física" — significava simplesmente <em>a natureza de todas as coisas</em>. Quem perguntava "do que é feito o mundo?" era, ao mesmo tempo, filósofo e cientista.</p>
+    <hr class="divider">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">~624 a.C.</div>
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <h3>Tales de Mileto</h3>
+          <p>Propôs que tudo deriva da água — não da vontade dos deuses. Primeira tentativa de explicação racional do cosmos.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">~470 a.C.</div>
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <h3>Sócrates</h3>
+          <p>Deslocou o foco da physis para o ser humano: "Conhece-te a ti mesmo." O questionamento como método de vida e busca de sabedoria.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">~384 a.C.</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-body">
+          <h3>Aristóteles</h3>
+          <p>Criou categorias para classificar o conhecimento — mas ainda via filosofia e ciência natural como partes do mesmo projeto intelectual.</p>
+        </div>
+      </div>
+    </div>
+    <div class="reflexao">
+      <div class="reflexao-label">Pense um instante</div>
+      <p>Se você vivesse na Grécia Antiga, qual pergunta sobre o mundo você tentaria responder — e como?</p>
+    </div>
+  </div>
+</section>
+
+<!-- FILOSOFIA -->
+<section id="filosofia">
+  <div class="section-inner">
+    <div class="section-eyebrow">Filosofia</div>
+    <h2 class="section-title">O Desassossego: a arte de perguntar "Por quê?"</h2>
+    <p class="section-lead">A filosofia não produz respostas definitivas — ela questiona as próprias perguntas.</p>
+    <p>Seu papel é examinar tradições, desafiar certezas e buscar os fundamentos do que acreditamos. Clique nos cards para revelar cada perspectiva:</p>
+
+    <div class="card-row">
+      <div class="flip-card" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" aria-label="Card Filosofia: clique para revelar">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div>
+              <div class="flip-tag">Filosofia</div>
+              <div class="flip-front-title">Pergunta<br>"Por quê?"</div>
+            </div>
+            <div class="flip-hint">↻ Clique para revelar</div>
+          </div>
+          <div class="flip-back">
+            <h3>A busca pelos fundamentos</h3>
+            <p>A filosofia questiona pressupostos invisíveis. Por que devemos obedecer leis? O que torna uma ação justa? O conhecimento é possível? Ela analisa conceitos sem necessariamente medir ou testar.</p>
+          </div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" aria-label="Card Ciência: clique para revelar">
+        <div class="flip-inner">
+          <div class="flip-front green-card">
+            <div>
+              <div class="flip-tag">Ciência</div>
+              <div class="flip-front-title">Pergunta<br>"Como?"</div>
+            </div>
+            <div class="flip-hint">↻ Clique para revelar</div>
+          </div>
+          <div class="flip-back">
+            <h3>A busca pela verificação</h3>
+            <p>A ciência descreve e prevê fenômenos. Como os planetas se movem? Como vírus se replicam? Ela parte de hipóteses verificáveis e usa experimentos e dados para testá-las.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <h3 style="font-family:'Playfair Display',serif;font-size:17px;color:var(--deep-blue);margin-bottom:0.75rem;">O pensamento crítico como ferramenta</h3>
+    <p>Pensar criticamente significa não aceitar afirmações por autoridade. Significa perguntar: quais são as evidências? Quais são os limites deste argumento? Que alternativas existem? Esta é a contribuição mais duradoura da filosofia para qualquer área — inclusive a ciência.</p>
+
+    <div class="reflexao">
+      <div class="reflexao-label">Reflexão crítica — inspirada no Armandinho</div>
+      <p>"Por que a escola ensina respostas em vez de ensinar a perguntar?" — O que essa pergunta revela sobre a tradição educacional?</p>
+      <textarea placeholder="Escreva sua reflexão aqui..."></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- CIÊNCIA -->
+<section id="ciencia" class="blue-bg">
+  <div class="section-inner">
+    <div class="section-eyebrow">Ciência</div>
+    <h2 class="section-title">A Verificação: o método de Galileu</h2>
+    <p class="section-lead">A Revolução Científica não foi apenas uma troca de ideias — foi uma troca de método.</p>
+    <p>Em vez de deduzir o mundo a partir de princípios filosóficos, Galileu propôs: <em>observe, meça, experimente</em>. A natureza tem autoridade sobre nossas teorias — não o contrário.</p>
+
+    <hr class="divider">
+    <h3 style="font-family:'Playfair Display',serif;font-size:17px;color:var(--deep-blue);margin-bottom:1rem;">Galileu vs. Aristóteles</h3>
+    <div class="infographic">
+      <div class="infog-header">
+        <div class="infog-col left">⚗️ Galileu — prática</div>
+        <div class="infog-col right">📚 Aristóteles — teoria pura</div>
+      </div>
+      <div class="infog-row">
+        <div class="infog-cell left">Soltou objetos de alturas diferentes para medir a queda</div>
+        <div class="infog-cell right">Deduziu que objetos pesados caem mais rápido pela lógica</div>
+      </div>
+      <div class="infog-row">
+        <div class="infog-cell left">Usou o telescópio para observar as luas de Júpiter</div>
+        <div class="infog-cell right">Acreditava que corpos celestes eram perfeitos e imutáveis</div>
+      </div>
+      <div class="infog-row">
+        <div class="infog-cell left">"Se a natureza discorda da teoria, a teoria está errada"</div>
+        <div class="infog-cell right">"A razão é superior à observação dos sentidos"</div>
+      </div>
+      <div class="infog-row">
+        <div class="infog-cell left">Resultado: criou a física moderna — e foi julgado pela Inquisição</div>
+        <div class="infog-cell right">Resultado: dominou o pensamento ocidental por ~2.000 anos</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ÉTICA / O ENCONTRO -->
+<section id="etica" class="dark-bg">
+  <div class="section-inner">
+    <div class="section-eyebrow">O Encontro — Ética</div>
+    <h2 class="section-title">Responsabilidade: onde filosofia e ciência se reencontram</h2>
+    <p>Herbert Marcuse alertou no século XX: a ciência e a tecnologia nunca são neutras. Elas são desenvolvidas por pessoas, financiadas por interesses, e têm consequências sociais profundas.</p>
+
+    <div class="coral-block">
+      <div class="reflexao-label">O dilema das bombas atômicas</div>
+      <p>Os físicos que desenvolveram as bombas atômicas usaram o melhor da ciência disponível. Mas a pergunta filosófica — <em>devemos fazê-lo?</em> — ficou sem resposta. Oppenheimer, ao ver a primeira explosão, citou o Mahabharata: "Agora me tornei a Morte, destruidora de mundos."</p>
+    </div>
+
+    <p>A filosofia retorna aqui não como rival da ciência, mas como sua consciência. Perguntar "Como fazer?" sem perguntar "Por que fazer?" e "Para quem?" é uma incompletude perigosa.</p>
+
+    <hr class="divider" style="border-color:rgba(255,255,255,0.1)">
+
+    <!-- QUIZ -->
+    <h2 class="section-title" style="margin-bottom:0.5rem">Quiz — teste seu aprendizado</h2>
+    <p>Três perguntas para consolidar a jornada.</p>
+
+    <div class="quiz-wrap">
+      <div class="quiz-q" id="q1">
+        <div class="quiz-label"><span class="quiz-num">1</span> O que os gregos chamavam de <em>physis</em>?</div>
+        <div class="quiz-opts">
+          <button class="opt-btn" onclick="answer(this,'q1',false,'Física moderna surgiu muito depois — physis era mais ampla do que a disciplina.')">O nome grego para a física como disciplina moderna</button>
+          <button class="opt-btn" onclick="answer(this,'q1',true,'Correto! Physis significava a natureza de todas as coisas — sem separar filosofia de ciência.')">A natureza de todas as coisas, investigada sem separar filosofia de ciência</button>
+          <button class="opt-btn" onclick="answer(this,'q1',false,'Não — physis era sobre o mundo natural, não sobre a ordem divina dos deuses.')">A ordem divina do cosmos segundo os deuses gregos</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+      </div>
+
+      <div class="quiz-q" id="q2">
+        <div class="quiz-label"><span class="quiz-num">2</span> Qual foi a principal inovação metodológica de Galileu?</div>
+        <div class="quiz-opts">
+          <button class="opt-btn" onclick="answer(this,'q2',false,'Aristóteles já fazia isso — a inovação de Galileu foi exatamente o oposto: priorizar a observação sobre a razão pura.')">Usar a razão pura para deduzir leis da natureza</button>
+          <button class="opt-btn" onclick="answer(this,'q2',false,'Galileu não criou a matemática — ele a aplicou para analisar dados de observação e experimento.')">Criar a linguagem matemática do zero</button>
+          <button class="opt-btn" onclick="answer(this,'q2',true,'Exato! Galileu priorizou observação e experimento sobre dedução teórica — a natureza como árbitro das teorias.')">Submeter hipóteses à observação e ao experimento sistemáticos</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+      </div>
+
+      <div class="quiz-q" id="q3">
+        <div class="quiz-label"><span class="quiz-num">3</span> Segundo Marcuse, por que a ciência nunca é neutra?</div>
+        <div class="quiz-opts">
+          <button class="opt-btn" onclick="answer(this,'q3',false,'Marcuse não negava a validade científica — ele questionava quem a desenvolve e para quais fins.')">Porque os cientistas cometem erros com frequência</button>
+          <button class="opt-btn" onclick="answer(this,'q3',true,'Correto! Toda tecnologia e ciência têm impactos sociais e são moldadas por interesses — não existem no vácuo.')">Porque ela é desenvolvida por pessoas e tem consequências sociais e políticas</button>
+          <button class="opt-btn" onclick="answer(this,'q3',false,'Marcuse não dizia que a filosofia é superior — ele dizia que a ciência precisa de reflexão ética e crítica social.')">Porque a filosofia é sempre superior ao conhecimento científico</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+      </div>
+
+      <div class="score-box" id="score-box">
+        <div class="score-big" id="score-num"></div>
+        <p class="score-msg" id="score-msg"></p>
+        <button class="score-restart" onclick="resetQuiz()">↻ Tentar novamente</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Feito com <span>Φ</span> — Filosofia &amp; Ciência caminham juntas.</p>
+</footer>
+
+<script>
+  /* Nav active on scroll */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const active = document.querySelector('.nav-links a[href="#'+e.target.id+'"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s => obs.observe(s));
+
+  /* Quiz logic */
+  const scores = { q1: null, q2: null, q3: null };
+
+  function answer(btn, q, correct, msg) {
+    const opts = btn.closest('.quiz-q').querySelectorAll('.opt-btn');
+    opts.forEach(b => b.disabled = true);
+    btn.classList.add(correct ? 'correct' : 'wrong');
+    const fb = document.getElementById('fb-' + q);
+    fb.textContent = msg;
+    fb.className = 'quiz-feedback show ' + (correct ? 'ok' : 'bad');
+    if (scores[q] === null) scores[q] = correct ? 1 : 0;
+    checkDone();
+  }
+
+  function checkDone() {
+    if (Object.values(scores).every(v => v !== null)) {
+      const total = scores.q1 + scores.q2 + scores.q3;
+      const box = document.getElementById('score-box');
+      box.classList.add('show');
+      document.getElementById('score-num').textContent = total + '/3';
+      const msgs = [
+        'Continue explorando — as respostas estão nas seções acima!',
+        'Bom início — revise as seções para solidificar o aprendizado.',
+        'Excelente! Você atravessou a ponte entre o pensar e o testar.'
+      ];
+      document.getElementById('score-msg').textContent = msgs[total];
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function resetQuiz() {
+    ['q1','q2','q3'].forEach(q => {
+      scores[q] = null;
+      const qEl = document.getElementById(q);
+      qEl.querySelectorAll('.opt-btn').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct','wrong');
+      });
+      const fb = document.getElementById('fb-' + q);
+      fb.className = 'quiz-feedback';
+      fb.textContent = '';
+    });
+    const box = document.getElementById('score-box');
+    box.classList.remove('show');
+  }
+
+  /* Flip card keyboard */
+  document.querySelectorAll('.flip-card').forEach(card => {
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.classList.toggle('flipped');
+      }
+    });
+  });
+</script>
+</body>
+  </html>
